@@ -1,3 +1,4 @@
+from collections import deque
 from itertools import product
 import re
 
@@ -30,17 +31,20 @@ def main():
     with open("input/day5", "r", encoding="utf-8") as file:
         buttons = (file.read().replace("\n", "")).split(" ")
 
-    results = set()
-    for i in range(1, len(buttons) + 1):
-        button_perms = product(buttons, repeat=i)
-        for button_combo in button_perms:
-            val = 0
-            for button in button_combo:
-                button = button.removeprefix("[")
-                button = button.removesuffix("]")
-                val = press_button(button, val)
-            results.add(val)
-    print(sum(results))
+    seen = set()
+    queue = deque()
+    queue.append(0)
+
+    while queue:
+        val = queue.popleft()
+        for button in buttons:
+            button = button.removeprefix("[")
+            button = button.removesuffix("]")
+            new_val = press_button(button, val)
+            if new_val not in seen:
+                seen.add(new_val)
+                queue.append(new_val)
+    print(sum(seen))
 
 if __name__ == "__main__":
     main()
